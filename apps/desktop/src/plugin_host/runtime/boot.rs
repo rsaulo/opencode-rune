@@ -517,6 +517,9 @@ fn adopt_one(app: &mut App, found: sources::Found, record: Option<dormant::Recor
     };
     let i = match replaces {
         Some(i) => {
+            // A built-in asleep since the first frame: its record goes with it, or what its record
+            // holds (a New tab row's `when`) waits for a start that the plugin replacing it never makes.
+            dormant::forget(app, &id);
             drive(app, i, LifeEvent::Disable);
             app_half::stop(&id);
             app.plugins.list[i] = plugin;
