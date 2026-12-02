@@ -216,7 +216,7 @@ fn contents_region(s: &App, p: &Pal, top: f32, surface: f32, peek_shown: bool) -
         format!("{:?}", chrome()),
         opencode_i18n::locale().id(),
         crate::plugin_host::surfaces_version(s),
-        crate::plugin_host::ui::tooltip::slot_version_any(s, &["slot:sidebar.header:", "slot:sidebar.section:", "titlebar:"]),
+        crate::plugin_host::ui::tooltip::slot_version_any(s, &["slot:sidebar.header:", "slot:sidebar.section:", "slot:sidebar.footer:", "titlebar:"]),
         crate::keymap::overrides::version(),
         surface.to_bits(),
         peek_shown,
@@ -225,7 +225,8 @@ fn contents_region(s: &App, p: &Pal, top: f32, surface: f32, peek_shown: bool) -
 }
 
 /// What the sidebar holds, `w` wide from `top` down: the header line where the traffic lights
-/// share it, Home, Search sessions and New session, then the tabs (or the inbox).
+/// share it, Home, Search sessions and New session, plugins' `sidebar.section` slots, then the
+/// tabs (or the inbox), plugins' `sidebar.footer` slots and the footer of titlebar items.
 fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool) -> El {
     let chrome = chrome();
     let home = s.route == Route::Home && !s.settings_open();
@@ -292,6 +293,10 @@ fn contents(s: &App, p: &Pal, top: f32, peek_shown: bool) -> El {
         })
         .child(if crate::tabs::groups::on(s) { tab_groups::controls(s, p) } else { el().key("tabs-gap").w_full().h(16.0) })
         .child(list(s, p))
+        .children({
+            let footer = crate::plugin_host::sidebar_footer_slots(s, p);
+            (!footer.is_empty()).then(|| col().key("plugin-sidebar-footer").w_full().mt(10.0).gap(8.0).children(footer))
+        })
         .children(crate::plugin_host::sidebar_items(s, p))
 }
 
